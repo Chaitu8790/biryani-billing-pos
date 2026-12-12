@@ -207,6 +207,14 @@
     z-index: 99;
   }
 
+  .app, #login { display: none; }
+  body.authed .app { display: block; }
+  body.locked #login { display: block; }
+  #login { max-width: 340px; margin: 8vh auto; text-align: center; }
+  #login img { width: 150px; height: 150px; margin-bottom: 14px; }
+  #login input { margin-bottom: 10px; }
+  #login-error { color: var(--danger); font-size: 0.85rem; min-height: 1.4em; margin-top: 8px; }
+
   /* 80mm Thermal Token Print Layout */
   #printable-token { display: none; }
   @media print {
@@ -243,6 +251,14 @@
 </head>
 <body>
 
+<form id="login" class="card no-print">
+  <img src="logo.png" alt="భానమ్మ బిర్యానీ logo">
+  <input type="text" id="login-user" placeholder="యూజర్ పేరు (Username)" autocomplete="username" autocapitalize="none" required>
+  <input type="password" id="login-pass" placeholder="పాస్‌వర్డ్ (Password)" autocomplete="current-password" required>
+  <button type="submit" class="btn btn-primary">లాగిన్</button>
+  <div id="login-error" role="alert"></div>
+</form>
+
 <div class="app no-print">
   <header>
     <div class="brand">
@@ -256,6 +272,7 @@
       <button type="button" class="tab-btn active" data-tab="billing">బిల్లింగ్ &amp; టోకెన్</button>
       <button type="button" class="tab-btn" data-tab="reports">సేల్స్ రిపోర్ట్స్ (30 రోజులు)</button>
       <button type="button" class="tab-btn" data-tab="menu">మెనూ &amp; సెట్టింగ్స్</button>
+      <button type="button" class="btn btn-outline" id="btn-logout">లాగౌట్</button>
     </div>
   </header>
 
@@ -283,15 +300,6 @@
           <span>మొత్తం:</span>
           <span id="cart-total">₹0</span>
         </div>
-        <div>
-          <span><b>Payment Type:</b></span>
-           <select>
-            <option>None</option>
-            <option value="Online">PhonePe,Paytm,Gpay</option>
-            <option value="Offline">Cash</option>
-            </select>            
-        </div>
-        <br>
         <div class="actions-row">
           <button type="button" class="btn btn-outline" id="btn-clear">క్లియర్</button>
           <button type="button" class="btn btn-primary" id="btn-print">టోకెన్ జనరేట్ &amp; ప్రింట్</button>
@@ -905,6 +913,54 @@
   renderMenu();
   renderCart();
   renderReports();
+})();
+</script>
+<script>
+(function () {
+  const AUTH_KEY = 'bhanamma_pos_auth_v1';
+  const USERS = {"owner": {"salt": "7cec887ec7a31cdb30b1289dbbb63c63", "hash": "d3716b0dd7153d378c9d44cd5e74a19a15e0abd71d0a25dad3fc1408887d3df5"}, "staff": {"salt": "b5b28da6da29a90fd0dede16fe865829", "hash": "18fdaa8420bf69ba2cfc5d7a144462e26f75135370b6ffb9189e3d151cf53dda"}};
+
+  function show() {
+    let user = null;
+    try { user = localStorage.getItem(AUTH_KEY); } catch (e) {}
+    const ok = !!(user && USERS[user]);
+    document.body.classList.toggle('authed', ok);
+    document.body.classList.toggle('locked', !ok);
+  }
+
+  async function hashPassword(password, saltHex) {
+    const salt = new Uint8Array(saltHex.match(/../g).map(x => parseInt(x, 16)));
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 200000 }, key, 256);
+    return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  document.getElementById('login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = document.getElementById('login-user').value.trim().toLowerCase();
+    const error = document.getElementById('login-error');
+    error.textContent = '';
+    try {
+      const hash = await hashPassword(document.getElementById('login-pass').value.trim(), USERS[name] ? USERS[name].salt : '00');
+      if (!USERS[name] || hash !== USERS[name].hash) {
+        error.textContent = 'యూజర్ పేరు లేదా పాస్‌వర్డ్ తప్పు';
+        return;
+      }
+      localStorage.setItem(AUTH_KEY, name);
+      e.target.reset();
+      show();
+    } catch (err) {
+      error.textContent = 'లాగిన్ కాలేదు. https లింక్‌లో తెరవండి.';
+    }
+  });
+
+  document.getElementById('btn-logout').addEventListener('click', () => {
+    localStorage.removeItem(AUTH_KEY);
+    show();
+  });
+
+  window.addEventListener('storage', show);
+  show();
 })();
 </script>
 </body>

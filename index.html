@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>భానమ్మ బిర్యానీ - Billing</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#8b0f0f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --bg: #fdf6ea;
+    --card: #ffffff;
+    --border: #f0e2c8;
+    --text: #111827;
+    --muted: #6b7280;
+    --primary: #b91c1c;
+    --primary-dark: #8b0f0f;
+    --blue: #c2560a;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+  }
+  .app {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    border-top: 5px solid #f59e0b;
+  }
+  header h1 { font-size: 1.15rem; color: var(--primary-dark); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 76px; height: 76px; }
+  .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .table-wrap { overflow-x: auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  .tab-btn.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .pos-layout {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .pos-layout { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h2 {
+    font-size: 1rem;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-box {
+    margin-bottom: 12px;
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+    max-height: 580px;
+    overflow-y: auto;
+  }
+  .item-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 8px;
+    padding: 11px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .item-btn:hover {
+    border-color: var(--primary);
+    background: #fff7ed;
+  }
+  .item-btn .name { font-weight: 600; font-size: 0.88rem; line-height: 1.35; }
+  .item-btn .price { color: var(--primary-dark); font-weight: 700; font-size: 0.95rem; }
+  .cart-list { min-height: 120px; max-height: 320px; overflow-y: auto; margin-bottom: 12px; }
+  .cart-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    gap: 8px;
+  }
+  .qty-box { display: flex; align-items: center; gap: 6px; }
+  .qty-box button {
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 12px 0;
+    border-top: 2px solid var(--border);
+  }
+  .btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.92rem;
+  }
+  .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .actions-row { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+  .form-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+  input, select {
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 0.9rem;
+    width: 100%;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f9fafb; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+  .num { text-align: right; }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .kpi .label { font-size: 0.8rem; color: var(--muted); }
+  .kpi .val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #111827;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: none;
+    z-index: 99;
+  }
+
+  /* 80mm Thermal Token Print Layout */
+  #printable-token { display: none; }
+  @media print {
+    @page { margin: 0; }
+    body { background: #fff; padding: 0; }
+    .no-print { display: none !important; }
+    #printable-token {
+      display: block !important;
+      width: 72mm;
+      margin: 0 auto;
+      padding: 2mm 0;
+      font-family: "Courier New", Courier, monospace;
+      color: #000;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .t-center { text-align: center; }
+    .t-logo { display: block; width: 24mm; height: 24mm; margin: 0 auto 2px; }
+    .t-small { font-size: 10px; }
+    .t-row span:last-child { white-space: nowrap; }
+    .t-token {
+      font-size: 22px;
+      font-weight: 700;
+      border: 1px dashed #000;
+      padding: 4px;
+      margin: 6px 0;
+      text-align: center;
+    }
+    .t-line { border-top: 1px dashed #000; margin: 6px 0; }
+    .t-row { display: flex; justify-content: space-between; gap: 6px; }
+    .t-total { font-size: 15px; font-weight: 700; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app no-print">
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="భానమ్మ బిర్యానీ logo" width="76" height="76">
+      <div>
+        <h1 id="header-shop-name">భానమ్మ బిర్యానీ</h1>
+        <p>టోకెన్ &amp; బిల్లింగ్ • రావులపాలెం • 8977277895</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="billing">బిల్లింగ్ &amp; టోకెన్</button>
+      <button type="button" class="tab-btn" data-tab="reports">సేల్స్ రిపోర్ట్స్ (30 రోజులు)</button>
+      <button type="button" class="tab-btn" data-tab="menu">మెనూ &amp; సెట్టింగ్స్</button>
+    </div>
+  </header>
+
+  <!-- BILLING PANEL -->
+  <section id="panel-billing" class="panel active">
+    <div class="pos-layout">
+      <div class="card">
+        <h2>ఐటమ్స్ ఎంచుకోండి</h2>
+        <div class="search-box">
+          <input type="text" id="menu-search" placeholder="ఐటమ్ పేరు వెతకండి (ఉదా: మటన్, పులావ్, White Rice)..." autocomplete="off">
+        </div>
+        <div class="menu-grid" id="menu-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>ప్రస్తుత బిల్లు (టోకెన్ #<span id="next-token-label">1</span>)</h2>
+        <div style="margin-bottom:10px;">
+          <select id="order-type">
+            <option value="Dine-In">డైన్-ఇన్ (Dine-In)</option>
+            <option value="Parcel">పార్శిల్ (Takeaway)</option>
+          </select>
+        </div>
+        <div class="cart-list" id="cart-list"></div>
+        <div class="total-row">
+          <span>మొత్తం:</span>
+          <span id="cart-total">₹0</span>
+        </div>
+        <div>
+          <span><b>Payment Type:</b></span>
+           <select>
+            <option>None</option>
+            <option value="Online">PhonePe,Paytm,Gpay</option>
+            <option value="Offline">Cash</option>
+            </select>            
+        </div>
+        <br>
+        <div class="actions-row">
+          <button type="button" class="btn btn-outline" id="btn-clear">క్లియర్</button>
+          <button type="button" class="btn btn-primary" id="btn-print">టోకెన్ జనరేట్ &amp; ప్రింట్</button>
+        </div>
+        <button type="button" class="btn btn-outline" id="btn-reprint" style="width:100%;margin-top:8px;">చివరి టోకెన్ మళ్ళీ ప్రింట్</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS PANEL -->
+  <section id="panel-reports" class="panel">
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="label">నేటి మొత్తం సేల్</div>
+        <div class="val" id="kpi-today-sales" style="color:var(--primary-dark);">₹0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">నేటి ఆర్డర్లు</div>
+        <div class="val" id="kpi-today-orders">0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">గత 30 రోజుల సేల్</div>
+        <div class="val" id="kpi-month-sales">₹0</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;border:0;padding:0;">డే-టు-డే సేల్స్ రిపోర్ట్ (గత 30 రోజులు)</h2>
+        <button type="button" class="btn btn-blue" id="btn-export-csv" style="padding:7px 12px;font-size:0.82rem;">CSV డౌన్‌లోడ్</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead>
+          <tr>
+            <th>తేదీ</th>
+            <th class="num">ఆర్డర్లు</th>
+            <th class="num">మొత్తం సేల్ (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="daily-report-tbody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <h2>నేటి టోకెన్ల వివరాలు</h2>
+      <div class="table-wrap"><table>
+        <thead>
+          <tr>
+            <th>టోకెన్ #</th>
+            <th>సమయం</th>
+            <th>రకం</th>
+            <th>ఐటమ్స్</th>
+            <th class="num">మొత్తం (₹)</th>
+            <th class="num">చర్యలు</th>
+          </tr>
+        </thead>
+        <tbody id="today-bills-tbody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- MENU & SETTINGS PANEL -->
+  <section id="panel-menu" class="panel">
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;border:0;padding:0;">కొత్త ఐటమ్ యాడ్ చేయండి / మెనూ నిర్వహణ</h2>
+        <button type="button" class="btn btn-outline" id="btn-reset-menu" style="padding:6px 12px;font-size:0.8rem;">డిఫాల్ట్ మెనూ రీస్టోర్</button>
+      </div>
+      <form id="add-item-form" class="form-row">
+        <input type="text" id="new-name" placeholder="ఐటమ్ పేరు (ఉదా: చికెన్ బిర్యానీ)" required>
+        <input type="number" id="new-price" placeholder="ధర (₹)" min="1" required>
+        <button type="submit" class="btn btn-primary">యాడ్ చేయండి</button>
+      </form>
+      <div class="table-wrap"><table>
+        <thead>
+          <tr>
+            <th>ఐటమ్ పేరు</th>
+            <th class="num">ధర (₹)</th>
+            <th class="num">మార్చు / తొలగించు</th>
+          </tr>
+        </thead>
+        <tbody id="manage-menu-tbody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <h2>షాప్ పేరు మార్చండి (ప్రింట్ స్లిప్ కోసం)</h2>
+      <form id="shop-form" class="form-row" style="grid-template-columns:1fr auto;">
+        <input type="text" id="shop-name-input" placeholder="మీ షాప్ పేరు" required>
+        <button type="submit" class="btn btn-blue">సేవ్ చేయండి</button>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2>డేటా బ్యాకప్</h2>
+      <p class="hint">సేల్స్ డేటా ఈ పరికరం బ్రౌజర్‌లో మాత్రమే ఉంటుంది. ప్రతి రోజు షాప్ మూసే ముందు బ్యాకప్ డౌన్‌లోడ్ చేయండి.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-blue" id="btn-backup">బ్యాకప్ డౌన్‌లోడ్</button>
+        <button type="button" class="btn btn-outline" id="btn-restore">బ్యాకప్ రీస్టోర్</button>
+        <input type="file" id="restore-file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- PRINTABLE 80MM THERMAL TOKEN -->
+<div id="printable-token">
+  <img class="t-logo" src="print-logo.png" alt="">
+  <div class="t-center" style="font-size:16px;font-weight:700;" id="p-shop-name">భానమ్మ బిర్యానీ</div>
+  <div class="t-center t-small">Near RTC Complex, Akshara Theatre Road, Ravulapalem<br>Ph: 8977277895</div>
+  <div class="t-token">TOKEN #<span id="p-token-no">1</span></div>
+  <div class="t-row"><span id="p-date"></span><span id="p-type"></span></div>
+  <div class="t-line"></div>
+  <div id="p-items"></div>
+  <div class="t-line"></div>
+  <div class="t-row t-total"><span>TOTAL</span><span>₹<span id="p-total">0</span></span></div>
+  <div class="t-line"></div>
+  <div class="t-center">ధన్యవాదాలు! మళ్ళీ రండి.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const MENU_KEY = 'biryani_pos_menu_v2';
+  const SALES_KEY = 'biryani_pos_sales_v1';
+  const SHOP_KEY = 'biryani_pos_shop_v1';
+  const TOKEN_KEY = 'biryani_pos_token_v1';
+
+  const DEFAULT_MENU = [
+    { id: '1', name: 'ఫ్రై పీస్ బిర్యానీ (Full)', price: 200 },
+    { id: '2', name: 'ఫ్రై పీస్ బిర్యానీ (Half)', price: 150 },
+    { id: '3', name: 'చిట్టి ముత్యాల కోడి పులావ్ (Full)', price: 200 },
+    { id: '4', name: 'చిట్టి ముత్యాల కోడి పులావ్ (Half)', price: 150 },
+    { id: '5', name: 'పుదీనా పచ్చి మిర్చి కోడి పులావ్ (Full)', price: 200 },
+    { id: '6', name: 'చికెన్ ధం బిర్యానీ (Full - 2 దమ్ Pieces)', price: 200 },
+    { id: '7', name: 'చికెన్ ధం బిర్యానీ (Full - 3 దమ్ Pieces)', price: 250 },
+    { id: '8', name: 'ఫ్రై పీస్ పులావ్ (బ్రాయిలర్ - Full)', price: 150 },
+    { id: '9', name: 'ఫారం కోడి లేయర్ పులావ్ (Full)', price: 250 },
+    { id: '10', name: 'కోడి కూర కొబ్బరి అన్నం (Full)', price: 250 },
+    { id: '11', name: 'Veg పన్నీర్ పులావ్ (Full)', price: 250 },
+    { id: '12', name: 'Veg Kushka బిర్యానీ (Full)', price: 250 },
+    { id: '13', name: 'Mixed Veg బిర్యానీ (Full)', price: 300 },
+    { id: '14', name: 'Veg SP Biryani with పన్నీర్ కర్రీ (Full)', price: 250 },
+    { id: '15', name: 'మటన్ ఫ్రై పీస్ బిర్యానీ (Full)', price: 300 },
+    { id: '16', name: 'మటన్ దమ్ బిర్యానీ (Full)', price: 350 },
+    { id: '17', name: 'White Rice with చేపల పులుసు', price: 150 },
+    { id: '18', name: 'White Rice with మటన్ కర్రీ', price: 250 },
+    { id: '19', name: 'White Rice with చికెన్ కర్రీ', price: 150 },
+    { id: '20', name: 'పులిహోర', price: 100 },
+    { id: '21', name: 'Mixed బిర్యానీ', price: 350 },
+    { id: '22', name: 'చికెన్ ఫ్రై', price: 120 },
+    { id: '23', name: 'Water Bottle (Small)', price: 10 },
+    { id: '24', name: 'Water Bottle (Big)', price: 20 },
+    { id: '25', name: 'Drinks (Pet Bottle)', price: 20 },
+    { id: '26', name: 'Drinks (Normal)', price: 12 }
+  ];
+
+  let menu = [];
+  let sales = [];
+  let cart = [];
+  let shopName = 'భానమ్మ బిర్యానీ';
+  let tokenState = { date: '', seq: 1 };
+  let searchQuery = '';
+  let storageBroken = false;
+  let toastTimer;
+
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
+  }
+
+  function loadData() {
+    try {
+      const savedMenu = localStorage.getItem(MENU_KEY);
+      menu = savedMenu ? JSON.parse(savedMenu) : DEFAULT_MENU.map(i => Object.assign({}, i));
+
+      const savedSales = localStorage.getItem(SALES_KEY);
+      sales = savedSales ? JSON.parse(savedSales) : [];
+
+      const savedShop = localStorage.getItem(SHOP_KEY);
+      if (savedShop && savedShop !== 'బిర్యానీ హౌస్') shopName = savedShop;
+
+      const savedToken = localStorage.getItem(TOKEN_KEY);
+      const today = getTodayKey();
+      if (savedToken) {
+        const parsed = JSON.parse(savedToken);
+        tokenState = parsed.date === today ? parsed : { date: today, seq: 1 };
+      } else {
+        tokenState = { date: today, seq: 1 };
+      }
+    } catch (e) {
+      // Never overwrite stored data that could not be read
+      storageBroken = true;
+      menu = DEFAULT_MENU.map(i => Object.assign({}, i));
+      sales = [];
+      tokenState = { date: getTodayKey(), seq: 1 };
+    }
+    cleanOldData();
+  }
+
+  function saveData() {
+    if (storageBroken) { warnStorage(); return; }
+    try {
+      localStorage.setItem(MENU_KEY, JSON.stringify(menu));
+      localStorage.setItem(SALES_KEY, JSON.stringify(sales));
+      localStorage.setItem(SHOP_KEY, shopName);
+      localStorage.setItem(TOKEN_KEY, JSON.stringify(tokenState));
+    } catch (e) { warnStorage(); }
+  }
+
+  function warnStorage() {
+    alert('డేటా సేవ్ కాలేదు! (Data not saved.) బ్రౌజర్ స్టోరేజ్ చెక్ చేయండి.');
+  }
+
+  function cleanOldData() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - 29);
+    const cutoff = d.getTime();
+    const before = sales.length;
+    sales = sales.filter(s => s.ts >= cutoff);
+    if (sales.length !== before) saveData();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderMenu() {
+    document.getElementById('header-shop-name').textContent = shopName;
+    document.getElementById('shop-name-input').value = shopName;
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = q ? menu.filter(m => m.name.toLowerCase().includes(q)) : menu;
+
+    const grid = document.getElementById('menu-grid');
+    grid.innerHTML = filtered.length === 0
+      ? '<div style="grid-column:1/-1;text-align:center;color:#6b7280;padding:24px;">ఐటమ్స్ కనుగొనబడలేదు</div>'
+      : filtered.map(item => `
+          <button type="button" class="item-btn" data-add="${escapeHtml(item.id)}">
+            <div class="name">${escapeHtml(item.name)}</div>
+            <div class="price">₹${item.price}</div>
+          </button>
+        `).join('');
+
+    const tbody = document.getElementById('manage-menu-tbody');
+    tbody.innerHTML = menu.map(item => `
+      <tr>
+        <td>${escapeHtml(item.name)}</td>
+        <td class="num">₹${item.price}</td>
+        <td class="num">
+          <button type="button" class="btn btn-danger" style="padding:5px 10px;font-size:0.78rem;" data-del="${escapeHtml(item.id)}">డిలీట్</button>
+          <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:0.78rem;" data-edit="${escapeHtml(item.id)}">ధర మార్చు</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCart() {
+    const today = getTodayKey();
+    if (tokenState.date !== today) {
+      tokenState = { date: today, seq: 1 };
+    }
+    document.getElementById('next-token-label').textContent = tokenState.seq;
+
+    const list = document.getElementById('cart-list');
+    if (cart.length === 0) {
+      list.innerHTML = '<div style="color:#6b7280;padding:24px 0;text-align:center;">ఎడమవైపు ఉన్న ఐటమ్స్‌ను నొక్కండి</div>';
+      document.getElementById('cart-total').textContent = '₹0';
+      return;
+    }
+
+    let total = 0;
+    list.innerHTML = cart.map(line => {
+      const sub = line.price * line.qty;
+      total += sub;
+      return `
+        <div class="cart-row">
+          <div>
+            <div style="font-weight:600;font-size:0.9rem;">${escapeHtml(line.name)}</div>
+            <div style="font-size:0.78rem;color:#6b7280;">₹${line.price} x ${line.qty}</div>
+          </div>
+          <div class="qty-box">
+            <button type="button" data-dec="${escapeHtml(line.id)}">-</button>
+            <span>${line.qty}</span>
+            <button type="button" data-inc="${escapeHtml(line.id)}">+</button>
+          </div>
+          <div style="font-weight:700;min-width:55px;text-align:right;">₹${sub}</div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('cart-total').textContent = '₹' + total;
+  }
+
+  function renderReports() {
+    cleanOldData();
+    const today = getTodayKey();
+    const todayBills = sales.filter(s => s.dateKey === today);
+    const todayTotal = todayBills.reduce((sum, s) => sum + s.total, 0);
+    const monthTotal = sales.reduce((sum, s) => sum + s.total, 0);
+
+    document.getElementById('kpi-today-sales').textContent = '₹' + todayTotal;
+    document.getElementById('kpi-today-orders').textContent = todayBills.length;
+    document.getElementById('kpi-month-sales').textContent = '₹' + monthTotal;
+
+    const byDate = {};
+    sales.forEach(s => {
+      if (!byDate[s.dateKey]) byDate[s.dateKey] = { count: 0, total: 0 };
+      byDate[s.dateKey].count += 1;
+      byDate[s.dateKey].total += s.total;
+    });
+
+    const dateKeys = Object.keys(byDate).sort().reverse();
+    const dailyTbody = document.getElementById('daily-report-tbody');
+    dailyTbody.innerHTML = dateKeys.length === 0
+      ? '<tr><td colspan="3" style="text-align:center;color:#6b7280;">ఇంకా సేల్స్ లేవు</td></tr>'
+      : dateKeys.map(dk => `
+          <tr>
+            <td>${dk}</td>
+            <td class="num">${byDate[dk].count}</td>
+            <td class="num"><strong>₹${byDate[dk].total}</strong></td>
+          </tr>
+        `).join('');
+
+    const todayTbody = document.getElementById('today-bills-tbody');
+    todayTbody.innerHTML = todayBills.length === 0
+      ? '<tr><td colspan="6" style="text-align:center;color:#6b7280;">ఈరోజు ఇంకా బిల్లులు లేవు</td></tr>'
+      : todayBills.slice().reverse().map(b => `
+          <tr>
+            <td><strong>#${b.token}</strong></td>
+            <td>${escapeHtml(b.timeStr)}</td>
+            <td>${escapeHtml(b.orderType)}</td>
+            <td>${escapeHtml(b.items.map(i => `${i.name} (${i.qty})`).join(', '))}</td>
+            <td class="num"><strong>₹${b.total}</strong></td>
+            <td class="num" style="white-space:nowrap;">
+              <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:0.78rem;" data-print="${b.ts}">ప్రింట్</button>
+              <button type="button" class="btn btn-danger" style="padding:5px 9px;font-size:0.78rem;" data-void="${b.ts}">రద్దు</button>
+            </td>
+          </tr>
+        `).join('');
+  }
+
+  function generateAndPrint() {
+    if (cart.length === 0) {
+      showToast('ముందుగా ఐటమ్స్ ఎంచుకోండి');
+      return;
+    }
+
+    const now = new Date();
+    const today = getTodayKey();
+    if (tokenState.date !== today) {
+      tokenState = { date: today, seq: 1 };
+    }
+
+    const tokenNo = tokenState.seq;
+    const orderType = document.getElementById('order-type').value;
+    const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+    const bill = {
+      token: tokenNo,
+      dateKey: today,
+      timeStr: timeStr,
+      ts: now.getTime(),
+      orderType: orderType,
+      items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty })),
+      total: total
+    };
+
+    sales.push(bill);
+    tokenState.seq += 1;
+
+    cart = [];
+    saveData();
+    renderCart();
+    renderReports();
+    printBill(bill);
+  }
+
+  function printBill(bill) {
+    document.getElementById('p-shop-name').textContent = shopName;
+    document.getElementById('p-token-no').textContent = bill.token;
+    document.getElementById('p-date').textContent = `${bill.dateKey} ${bill.timeStr}`;
+    document.getElementById('p-type').textContent = bill.orderType;
+    document.getElementById('p-items').innerHTML = bill.items.map(i => `
+      <div class="t-row">
+        <span>${escapeHtml(i.name)} x${i.qty}</span>
+        <span>₹${i.price * i.qty}</span>
+      </div>
+    `).join('');
+    document.getElementById('p-total').textContent = bill.total;
+    window.print();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'reports') renderReports();
+    });
+  });
+
+  document.getElementById('menu-search').addEventListener('input', e => {
+    searchQuery = e.target.value;
+    renderMenu();
+  });
+
+  document.getElementById('menu-grid').addEventListener('click', e => {
+    const btn = e.target.closest('[data-add]');
+    if (!btn) return;
+    const item = menu.find(m => m.id === btn.dataset.add);
+    if (!item) return;
+    const existing = cart.find(c => c.id === item.id);
+    if (existing) existing.qty += 1;
+    else cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+    renderCart();
+  });
+
+  document.getElementById('cart-list').addEventListener('click', e => {
+    const inc = e.target.closest('[data-inc]');
+    const dec = e.target.closest('[data-dec]');
+    if (inc) {
+      const line = cart.find(c => c.id === inc.dataset.inc);
+      if (line) { line.qty += 1; renderCart(); }
+    } else if (dec) {
+      const idx = cart.findIndex(c => c.id === dec.dataset.dec);
+      if (idx !== -1) {
+        cart[idx].qty -= 1;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        renderCart();
+      }
+    }
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    cart = [];
+    renderCart();
+  });
+
+  document.getElementById('btn-print').addEventListener('click', generateAndPrint);
+
+  document.getElementById('add-item-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('new-name').value.trim();
+    const price = Math.round(Number(document.getElementById('new-price').value));
+    if (!name || isNaN(price) || price <= 0) return;
+    menu.push({ id: String(Date.now()), name, price });
+    document.getElementById('add-item-form').reset();
+    saveData();
+    renderMenu();
+    showToast('కొత్త ఐటమ్ యాడ్ అయింది');
+  });
+
+  document.getElementById('manage-menu-tbody').addEventListener('click', e => {
+    const edit = e.target.closest('[data-edit]');
+    if (edit) {
+      const item = menu.find(m => m.id === edit.dataset.edit);
+      if (!item) return;
+      const val = prompt(item.name + ' - కొత్త ధర (₹)', item.price);
+      if (val === null) return;
+      const price = Math.round(Number(val));
+      if (!(price > 0)) { showToast('సరైన ధర ఇవ్వండి'); return; }
+      item.price = price;
+      saveData();
+      renderMenu();
+      return;
+    }
+    const btn = e.target.closest('[data-del]');
+    if (!btn) return;
+    if (!confirm('ఈ ఐటమ్ తొలగించాలా?')) return;
+    menu = menu.filter(m => m.id !== btn.dataset.del);
+    saveData();
+    renderMenu();
+    showToast('ఐటమ్ తొలగించబడింది');
+  });
+
+  document.getElementById('btn-reset-menu').addEventListener('click', () => {
+    if (!confirm('మీరు మార్చిన మెనూ పోతుంది. డిఫాల్ట్ మెనూ రీస్టోర్ చేయాలా?')) return;
+    menu = DEFAULT_MENU.map(i => Object.assign({}, i));
+    saveData();
+    renderMenu();
+    showToast('డిఫాల్ట్ మెనూ రీస్టోర్ అయింది');
+  });
+
+  document.getElementById('shop-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const val = document.getElementById('shop-name-input').value.trim();
+    if (!val) return;
+    shopName = val;
+    saveData();
+    renderMenu();
+    showToast('షాప్ పేరు సేవ్ అయింది');
+  });
+
+  document.getElementById('btn-export-csv').addEventListener('click', () => {
+    if (sales.length === 0) {
+      showToast('ఎక్స్‌పోర్ట్ చేయడానికి సేల్స్ లేవు');
+      return;
+    }
+    const rows = [['Date', 'Time', 'Token', 'Type', 'Items', 'Total']];
+    sales.forEach(s => {
+      const itemsStr = s.items.map(i => `${i.name} x${i.qty}`).join(' | ');
+      rows.push([s.dateKey, s.timeStr, s.token, s.orderType, itemsStr, s.total]);
+    });
+    const cell = v => {
+      let t = String(v);
+      if (/^[=+\-@]/.test(t)) t = "'" + t; // stop spreadsheet formula injection
+      return '"' + t.replace(/"/g, '""') + '"';
+    };
+    const csv = '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'biryani_sales_30days.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('btn-reprint').addEventListener('click', () => {
+    if (!sales.length) { showToast('ఇంకా బిల్లులు లేవు'); return; }
+    printBill(sales[sales.length - 1]);
+  });
+
+  document.getElementById('today-bills-tbody').addEventListener('click', e => {
+    const p = e.target.closest('[data-print]');
+    const v = e.target.closest('[data-void]');
+    if (p) {
+      const bill = sales.find(s => String(s.ts) === p.dataset.print);
+      if (bill) printBill(bill);
+    } else if (v) {
+      const bill = sales.find(s => String(s.ts) === v.dataset.void);
+      if (!bill || !confirm(`టోకెన్ #${bill.token} (₹${bill.total}) రద్దు చేయాలా?`)) return;
+      sales = sales.filter(s => s !== bill);
+      saveData();
+      renderReports();
+    }
+  });
+
+  document.getElementById('btn-backup').addEventListener('click', () => {
+    const data = JSON.stringify({ app: 'bhanamma-pos', menu, sales, shopName, tokenState });
+    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bhanamma-backup-${getTodayKey()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  const restoreInput = document.getElementById('restore-file');
+  document.getElementById('btn-restore').addEventListener('click', () => restoreInput.click());
+  restoreInput.addEventListener('change', async () => {
+    const file = restoreInput.files[0];
+    if (!file) return;
+    try {
+      const d = JSON.parse(await file.text());
+      const num = n => typeof n === 'number' && isFinite(n);
+      const ok = d.app === 'bhanamma-pos' && Array.isArray(d.menu) && Array.isArray(d.sales)
+        && d.menu.every(m => typeof m.name === 'string' && num(m.price))
+        && d.sales.every(s => num(s.ts) && num(s.total) && num(s.token) && Array.isArray(s.items)
+          && s.items.every(i => num(i.price) && num(i.qty)));
+      if (!ok) throw new Error('bad file');
+      if (!confirm('ప్రస్తుత డేటా స్థానంలో బ్యాకప్ డేటా వస్తుంది. కొనసాగించాలా?')) return;
+      menu = d.menu;
+      sales = d.sales;
+      shopName = d.shopName || shopName;
+      if (d.tokenState && d.tokenState.date === getTodayKey()) tokenState = d.tokenState;
+      else tokenState = { date: getTodayKey(), seq: 1 };
+      // continue numbering after any token already issued today
+      sales.filter(s => s.dateKey === getTodayKey()).forEach(s => { tokenState.seq = Math.max(tokenState.seq, s.token + 1); });
+      storageBroken = false;
+      saveData();
+      renderMenu(); renderCart(); renderReports();
+      showToast('బ్యాకప్ రీస్టోర్ అయింది');
+    } catch (e) {
+      alert('ఈ బ్యాకప్ ఫైల్ చదవలేకపోయాం');
+    } finally {
+      restoreInput.value = '';
+    }
+  });
+
+  // Keep two open tabs from issuing the same token or overwriting sales
+  window.addEventListener('storage', () => {
+    loadData();
+    renderMenu(); renderCart(); renderReports();
+  });
+
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  loadData();
+  if (storageBroken) warnStorage();
+  renderMenu();
+  renderCart();
+  renderReports();
+})();
+</script>
+</body>
+</html>
+
+
